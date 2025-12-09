@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>山水雅舍 - 装修与租金测算小工具</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px 28px 32px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      letter-spacing: 4px;
+    }
+    h2 {
+      border-left: 4px solid #4a6fff;
+      padding-left: 8px;
+      margin-top: 28px;
+    }
+    h3 {
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    section {
+      margin-top: 12px;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      margin-right: 16px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #444;
+    }
+    label span {
+      min-width: 90px;
+    }
+    input[type="text"],
+    input[type="number"] {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #d0d4e0;
+      font-size: 14px;
+      min-width: 80px;
+      box-sizing: border-box;
+    }
+    input[type="number"] {
+      text-align: right;
+    }
+    input:focus {
+      outline: none;
+      border-color: #4a6fff;
+      box-shadow: 0 0 0 2px rgba(74, 111, 255, 0.16);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e0e4f0;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #f4f6ff;
+      font-weight: 600;
+    }
+    td:last-child, th:last-child {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .btn {
+      border-radius: 6px;
+      border: none;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-add {
+      background: #eaf0ff;
+      color: #3556d4;
+    }
+    .btn-del {
+      background: #ffecec;
+      color: #d33c3c;
+    }
+    .btn:hover {
+      filter: brightness(0.95);
+    }
+    .summary-card {
+      background: #f7f9ff;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 10px;
+      border: 1px solid #dde3ff;
+      font-size: 14px;
+    }
+    .summary-card strong {
+      color: #222;
+    }
+    .summary-card span.value {
+      font-weight: 600;
+      color: #3556d4;
+      margin-left: 4px;
+    }
+    .summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-top: 4px;
+    }
+    .summary-item {
+      min-width: 220px;
+    }
+    .room-wrapper {
+      border-radius: 10px;
+      border: 1px solid #e2e4f0;
+      padding: 10px 12px 12px;
+      margin-top: 10px;
+      background: #fafbff;
+    }
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .room-header small {
+      color: #999;
+      font-size: 12px;
+    }
+    .room-name-input {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #555;
+    }
+    .room-name-input span {
+      min-width: auto;
+    }
+    .room-name-input input {
+      min-width: 180px;
+    }
+    .room-footer-actions {
+      margin-top: 6px;
+      text-align: right;
+    }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #888;
+      text-align: right;
+    }
+    .add-room-area {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>山水雅舍</h1>
+  <div class="subtitle">合计装修 & 出房价 & 控制期收益 一键测算</div>
+
+  <!-- 基本信息 -->
+  <section id="base-info">
+    <h2>一、基本信息</h2>
+    <div>
+      <label>
+        <span>房源名称：</span>
+        <input type="text" id="houseName" value="小区北一巷5-1-302">
+      </label>
+    </div>
+    <div>
+      <label>
+        <span>控制期（月）：</span>
+        <input type="number" id="controlMonths" value="6" step="1" min="1">
+      </label>
+      <label>
+        <span>出房系数：</span>
+        <input type="number" id="rentFactor" value="0.7" step="0.01" min="0" max="1">
+      </label>
+      <label>
+        <span>意向租金：</span>
+        <input type="number" id="targetRent" value="500" step="10" min="0">
+        <span> 元/月（整套）</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- 公共及整体装修成本 -->
+  <section>
+    <h2>二、公共及整体装修成本</h2>
+    <table id="commonCost">
+      <thead>
+      <tr>
+        <th style="width: 30%;">项目</th>
+        <th style="width: 20%;">单价（元）</th>
+        <th style="width: 20%;">数量</th>
+        <th style="width: 20%;">小计（元）</th>
+        <th style="width: 10%;">操作</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="水电（预付）"></td>
+        <td><input type="number" class="item-unit" value="180"></td>
+        <td><input type="number" class="item-qty" value="3"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="隔断"></td>
+        <td><input type="number" class="item-unit" value="0"></td>
+        <td><input type="number" class="item-qty" value="0"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="腻子粉"></td>
+        <td><input type="number" class="item-unit" value="20"></td>
+        <td><input type="number" class="item-qty" value="30"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="门"></td>
+        <td><input type="number" class="item-unit" value="0"></td>
+        <td><input type="number" class="item-qty" value="0"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="窗帘"></td>
+        <td><input type="number" class="item-unit" value="500"></td>
+        <td><input type="number" class="item-qty" value="1"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="公区热水器"></td>
+        <td><input type="number" class="item-unit" value="0"></td>
+        <td><input type="number" class="item-qty" value="1"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      <tr class="cost-row">
+        <td><input type="text" class="item-name" value="洗衣机"></td>
+        <td><input type="number" class="item-unit" value="560"></td>
+        <td><input type="number" class="item-qty" value="1"></td>
+        <td class="item-subtotal">0</td>
+        <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+      </tr>
+      </tbody>
+    </table>
+    <button class="btn btn-add" type="button" onclick="addCommonRow()">+ 添加一行公共项目</button>
+
+    <div class="summary-card">
+      <div><strong>公共区域装修小计：</strong><span class="value" id="commonTotal">0</span> 元</div>
+    </div>
+  </section>
+
+  <!-- 各房间配置与租金（可动态添加） -->
+  <section>
+    <h2>三、各房间配置与预估租金</h2>
+
+    <div id="roomsContainer">
+      <!-- 房间会由 JS 动态生成 -->
+    </div>
+
+    <div class="add-room-area">
+      <button class="btn btn-add" type="button" onclick="addRoom()">+ 添加房间</button>
+    </div>
+  </section>
+
+  <!-- 汇总结果 -->
+  <section>
+    <h2>四、结果汇总</h2>
+    <div class="summary-card">
+      <div class="summary-row">
+        <div class="summary-item">
+          <strong>合计装修成本：</strong>
+          <span class="value" id="allTotal">0</span> 元
+        </div>
+        <div class="summary-item">
+          <strong>单间预估租金合计：</strong>
+          <span class="value" id="sumRent">0</span> 元/月
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-item">
+          <strong>出房价（合计租金 × 出房系数）：</strong>
+          <span class="value" id="outRent">0</span> 元/月
+        </div>
+        <div class="summary-item">
+          <strong>控制期总收入（出房价 × 控制期月数）：</strong>
+          <span class="value" id="controlIncome">0</span> 元
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-item">
+          <strong>月度利润（出房价 - 意向租金）：</strong>
+          <span class="value" id="monthlyProfit">0</span> 元/月
+        </div>
+        <div class="summary-item">
+          <strong>静态回本期（装修成本 ÷ 月度利润）：</strong>
+          <span class="value" id="payback">--</span> 个月
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    提示：房间可以任意添加 / 删除；每个房间内的物品也可增减，结果自动实时更新。
+  </div>
+</div>
+
+<script>
+  // 计算一个表格的总和（公共/房间通用）
+  function calcTableTotalFromElement(table) {
+    if (!table) return 0;
+    var rows = table.querySelectorAll("tbody tr.cost-row");
+    var total = 0;
+    rows.forEach(function (row) {
+      var unitInput = row.querySelector(".item-unit");
+      var qtyInput = row.querySelector(".item-qty");
+      var subtotalCell = row.querySelector(".item-subtotal");
+      var unit = parseFloat(unitInput && unitInput.value) || 0;
+      var qty = parseFloat(qtyInput && qtyInput.value) || 0;
+      var subtotal = unit * qty;
+      if (subtotalCell) {
+        subtotalCell.textContent = subtotal ? subtotal.toFixed(0) : "0";
+      }
+      total += subtotal;
+    });
+    return total;
+  }
+
+  // 重新计算所有数据
+  function recalcAll() {
+    // 公共部分
+    var commonTable = document.getElementById("commonCost");
+    var commonTotal = calcTableTotalFromElement(commonTable);
+    document.getElementById("commonTotal").textContent = commonTotal.toFixed(0);
+
+    // 房间部分
+    var roomWrappers = document.querySelectorAll(".room-wrapper");
+    var roomsCostTotal = 0;
+    var sumRent = 0;
+
+    roomWrappers.forEach(function (wrapper) {
+      var table = wrapper.querySelector(".room-cost-table");
+      var roomTotal = calcTableTotalFromElement(table);
+      roomsCostTotal += roomTotal;
+
+      var totalSpan = wrapper.querySelector(".room-total");
+      if (totalSpan) totalSpan.textContent = roomTotal.toFixed(0);
+
+      var rentInput = wrapper.querySelector(".room-rent");
+      if (rentInput) {
+        sumRent += parseFloat(rentInput.value) || 0;
+      }
+    });
+
+    // 装修成本合计
+    var allTotal = commonTotal + roomsCostTotal;
+    document.getElementById("allTotal").textContent = allTotal.toFixed(0);
+
+    // 合计预估租金
+    document.getElementById("sumRent").textContent = sumRent.toFixed(0);
+
+    // 出房价
+    var factor = parseFloat(document.getElementById("rentFactor").value) || 0;
+    var outRent = sumRent * factor;
+    document.getElementById("outRent").textContent = outRent.toFixed(0);
+
+    // 控制期收入
+    var months = parseFloat(document.getElementById("controlMonths").value) || 0;
+    var controlIncome = outRent * months;
+    document.getElementById("controlIncome").textContent = controlIncome.toFixed(0);
+
+    // 利润和回本期
+    var targetRent = parseFloat(document.getElementById("targetRent").value) || 0;
+    var monthlyProfit = outRent - targetRent;
+    document.getElementById("monthlyProfit").textContent = monthlyProfit.toFixed(0);
+
+    var paybackSpan = document.getElementById("payback");
+    if (monthlyProfit > 0) {
+      var monthsNeed = allTotal / monthlyProfit;
+      paybackSpan.textContent = monthsNeed.toFixed(1);
+    } else {
+      paybackSpan.textContent = "--";
+    }
+  }
+
+  // 公共区域新增一行
+  function addCommonRow() {
+    var table = document.getElementById("commonCost");
+    var tbody = table.querySelector("tbody");
+    var tr = document.createElement("tr");
+    tr.className = "cost-row";
+    tr.innerHTML = `
+      <td><input type="text" class="item-name" value=""></td>
+      <td><input type="number" class="item-unit" value="0"></td>
+      <td><input type="number" class="item-qty" value="1"></td>
+      <td class="item-subtotal">0</td>
+      <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+    `;
+    tbody.appendChild(tr);
+    recalcAll();
+  }
+
+  // 删除某一行（公共或房间）
+  function deleteRow(btn) {
+    var tr = btn.closest("tr");
+    if (!tr) return;
+    tr.parentNode.removeChild(tr);
+    recalcAll();
+  }
+
+  // 房间计数器
+  var roomCounter = 0;
+
+  // 添加房间（data 可选，传入默认配置）
+  function addRoom(data) {
+    roomCounter++;
+    var container = document.getElementById("roomsContainer");
+
+    var roomName = (data && data.name) ? data.name : ("房间" + roomCounter);
+    var rent = (data && data.rent) ? data.rent : 0;
+    var note = (data && data.note) ? data.note : "";
+    var items = (data && data.items) ? data.items : [];
+
+    // 如果没有预设物品，就给一行空的
+    if (!items.length) {
+      items.push({ name: "", unit: 0, qty: 1 });
+    }
+
+    var rowsHtml = "";
+    items.forEach(function (it) {
+      rowsHtml += `
+        <tr class="cost-row">
+          <td><input type="text" class="item-name" value="${it.name || ""}"></td>
+          <td><input type="number" class="item-unit" value="${it.unit || 0}"></td>
+          <td><input type="number" class="item-qty" value="${it.qty || 1}"></td>
+          <td class="item-subtotal">0</td>
+          <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+        </tr>
+      `;
+    });
+
+    var wrapper = document.createElement("div");
+    wrapper.className = "room-wrapper";
+
+    wrapper.innerHTML = `
+      <div class="room-header">
+        <div>
+          <h3>房间</h3>
+          <div class="room-name-input">
+            <span>房间名称：</span>
+            <input type="text" class="room-name" value="${roomName}">
+          </div>
+        </div>
+        <small>${note ? note : "（可自行填写说明）"}</small>
+      </div>
+
+      <table class="room-cost-table">
+        <thead>
+          <tr>
+            <th>物品</th>
+            <th>单价（元）</th>
+            <th>数量</th>
+            <th>小计（元）</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <button class="btn btn-add" type="button" onclick="addRoomRow(this)">+ 添加物品</button>
+
+      <div class="summary-card">
+        <div class="summary-row">
+          <div class="summary-item">
+            <strong>本房装修小计：</strong><span class="value room-total">0</span> 元
+          </div>
+          <div class="summary-item">
+            <label>
+              <span>预估出租价：</span>
+              <input type="number" class="room-rent" value="${rent}" step="10" min="0">
+              <span> 元/月</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="room-footer-actions">
+        <button class="btn btn-del" type="button" onclick="deleteRoom(this)">删除此房间</button>
+      </div>
+    `;
+
+    container.appendChild(wrapper);
+    recalcAll();
+  }
+
+  // 在某个房间中添加一行物品
+  function addRoomRow(btn) {
+    var wrapper = btn.closest(".room-wrapper");
+    if (!wrapper) return;
+    var table = wrapper.querySelector(".room-cost-table");
+    var tbody = table.querySelector("tbody");
+    var tr = document.createElement("tr");
+    tr.className = "cost-row";
+    tr.innerHTML = `
+      <td><input type="text" class="item-name" value=""></td>
+      <td><input type="number" class="item-unit" value="0"></td>
+      <td><input type="number" class="item-qty" value="1"></td>
+      <td class="item-subtotal">0</td>
+      <td><button class="btn btn-del" type="button" onclick="deleteRow(this)">删除</button></td>
+    `;
+    tbody.appendChild(tr);
+    recalcAll();
+  }
+
+  // 删除房间
+  function deleteRoom(btn) {
+    var wrapper = btn.closest(".room-wrapper");
+    if (!wrapper) return;
+    wrapper.parentNode.removeChild(wrapper);
+    recalcAll();
+  }
+
+  // 任意输入变化时自动重新计算
+  document.addEventListener("input", function (e) {
+    if (e.target.tagName === "INPUT") {
+      recalcAll();
+    }
+  });
+
+  // 初始加载：把你给的三间房预设进去
+  window.addEventListener("DOMContentLoaded", function () {
+    // 1号房：主卧
+    addRoom({
+      name: "1号房：主卧",
+      note: "空调：自带空调",
+      rent: 550,
+      items: [
+        { name: "床", unit: 630, qty: 1 },
+        { name: "衣柜", unit: 200, qty: 1 },
+        { name: "桌子", unit: 120, qty: 1 },
+        { name: "晾衣机", unit: 120, qty: 1 }
+      ]
+    });
+
+    // 2号房：次卧
+    addRoom({
+      name: "2号房：次卧",
+      rent: 550,
+      items: [
+        { name: "床", unit: 630, qty: 1 },
+        { name: "衣柜", unit: 200, qty: 1 },
+        { name: "晾衣架", unit: 120, qty: 1 },
+        { name: "桌椅", unit: 120, qty: 1 }
+      ]
+    });
+
+    // 3号房：北向次卧
+    addRoom({
+      name: "3号房：北向次卧",
+      rent: 500,
+      items: [
+        { name: "床", unit: 630, qty: 1 },
+        { name: "空调", unit: 1200, qty: 1 },
+        { name: "桌子", unit: 120, qty: 1 },
+        { name: "晾衣架", unit: 120, qty: 1 }
+      ]
+    });
+
+    recalcAll();
+  });
+</script>
+</body>
+</html>
